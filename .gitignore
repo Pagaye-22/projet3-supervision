@@ -1,0 +1,12 @@
+﻿# Sécurité : exclure les clés privées, certificats et mots de passe réels
+*.key
+*.pem
+*.crt
+*secret*
+*password*
+
+# Exclure les archives binaires lourdes et fichiers temporaires
+*.tar.gz
+*.zip
+.DS_Store
+Thumbs.db
