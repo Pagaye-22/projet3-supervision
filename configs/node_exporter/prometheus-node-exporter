@@ -1,0 +1,1 @@
+ARGS="--web.config.file=/etc/node_exporter/web.yml --collector.textfile.directory=/var/lib/node_exporter/textfile_collector"

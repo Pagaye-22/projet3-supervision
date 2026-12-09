@@ -1,0 +1,21 @@
+global:
+  resolve_timeout: 1m
+
+route:
+  group_by: ['alertname', 'instance']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+  receiver: 'webhook-local'
+receivers:
+  - name: 'webhook-local'
+    webhook_configs:
+      - url: 'http://127.0.0.1:5001/'
+        send_resolved: true
+
+inhibit_rules:
+  - source_match:
+      alertname: 'InstanceDown'
+    target_match_re:
+      severity: 'warning|critical'
+    equal: ['instance']

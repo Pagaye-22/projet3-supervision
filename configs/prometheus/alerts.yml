@@ -1,0 +1,82 @@
+groups:
+  - name: supervision_serveurs
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Serveur injoignable ({{ $labels.instance }})"
+          description: "La cible {{ $labels.instance }} ne repond plus depuis 1 minute."
+
+      - alert: DiskFullCritical
+        expr: (1 - (node_filesystem_avail_bytes{fstype!="tmpfs",mountpoint!~"/boot.*"} / node_filesystem_size_bytes{fstype!="tmpfs",mountpoint!~"/boot.*"})) * 100 > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disque plein > 90% sur {{ $labels.instance }} ({{ $labels.mountpoint }})"
+
+      - alert: DiskWillFillIn24Hours
+        expr: predict_linear(node_filesystem_avail_bytes{fstype!="tmpfs",mountpoint!~"/boot.*|/"}[10m], 24 * 3600) < 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prevision disque plein dans moins de 24h sur {{ $labels.instance }} ({{ $labels.mountpoint }})"
+
+      - alert: RaidDegraded
+        expr: node_md_raid_degraded == 1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "RAID degrade sur {{ $labels.instance }}"
+
+      - alert: BackupTooOld
+        expr: node_backup_age_seconds > 93600
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Derniere sauvegarde de plus de 26h sur {{ $labels.instance }}"
+
+      - alert: DeletedOpenFilesHigh
+        expr: node_deleted_open_files_bytes > 524288000
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Fichiers supprimes encore ouverts > 500 Mio sur {{ $labels.instance }}"
+
+      - alert: SystemdUnitFailed
+        expr: node_systemd_unit_state{state="failed"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Service systemd {{ $labels.name }} en echec sur {{ $labels.instance }}"
+
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: "Alerte Watchdog (chaine de supervision active)"
+
+      - alert: EndpointDown
+        expr: probe_success == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Sonde reseau en echec sur {{ $labels.instance }} ({{ $labels.job }})"
+
+      - alert: HighProbeLatency
+        expr: probe_duration_seconds > 0.1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latence reseau anormale > 100ms sur {{ $labels.instance }}"

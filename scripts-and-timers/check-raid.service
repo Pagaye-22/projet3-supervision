@@ -1,0 +1,6 @@
+[Unit]
+Description=Metrique etat RAID
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/check_raid.sh

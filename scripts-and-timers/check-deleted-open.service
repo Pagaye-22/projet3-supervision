@@ -1,0 +1,6 @@
+[Unit]
+Description=Metrique fichiers supprimes encore ouverts
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/check_deleted_open.sh
